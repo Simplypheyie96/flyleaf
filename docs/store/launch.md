@@ -52,7 +52,7 @@ The apps sign in natively and hand Google's ID token to the same `/auth/google` 
   - Put its id in `.env` as `VITE_GOOGLE_IOS_CLIENT_ID=…apps.googleusercontent.com`.
   - Add its **reversed** id (`com.googleusercontent.apps.…`) as a URL scheme: Xcode → App target → Info →
     URL Types → +. Without it the Google sheet cannot return to the app.
-- [ ] **Android clients**, package `com.feyidesigns.journal`, one per SHA-1:
+- [x] **Android clients** (done 2026-11-09: Play signing, upload and debug), package `com.feyidesigns.journal`, one per SHA-1:
   - debug: `keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1`
   - upload key (step 3b) and the Play App Signing key (Play Console → App integrity).
 - [ ] **Sign in with Apple** (App Review guideline 4.8): Apple asks for it when an app offers a third-party
