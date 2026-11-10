@@ -30,7 +30,7 @@ const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', enc(s)));
 const nonce = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const json = (v, status) => new Response(JSON.stringify(v), { status: status || 200, headers: { 'content-type': 'application/json' } });
 // Store apps that sign in with Apple but have no server-checked unlock (yet).
-const SIGN_IN_ONLY = ['com.feyidesigns.journal'];
+const SIGN_IN_ONLY = ['com.feyidesigns.journal', 'com.feyidesigns.press'];
 const bundles = () => [...Object.values(STORE_APPS).map((x) => x.bundle), ...SIGN_IN_ONLY];
 
 /* ---------- Sign in with Apple ---------- */
@@ -79,7 +79,7 @@ export async function appleSignIn(env, req, APPS) {
    That takes a fresh authorization code (the app re-runs Apple sign-in on delete) and a
    client secret signed with the app's Sign in with Apple key. An app whose key is not set
    yet skips the revoke rather than block the deletion. */
-const SIWA = { journal: 'com.feyidesigns.journal', reader: 'com.feyidesigns.ereader' };
+const SIWA = { journal: 'com.feyidesigns.journal', reader: 'com.feyidesigns.ereader', press: 'com.feyidesigns.press' };
 export const appleRevokes = (env, app) => !!(SIWA[app] && env['SIWA_KEY_' + app.toUpperCase()] && env['SIWA_KID_' + app.toUpperCase()]);
 async function appleSecret(env, app) {
   const pem = env['SIWA_KEY_' + app.toUpperCase()].replace(/-----[^-]+-----|\s/g, '');
