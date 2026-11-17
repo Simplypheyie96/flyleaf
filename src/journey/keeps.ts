@@ -19,6 +19,7 @@
 
 import db, { type BookFormat, type Entry, type EntryType, type Stance } from '../data/db'
 import { bookGrave, bury, keepGrave, sittingGrave, unbury } from '../data/graves'
+import { noteUse } from '../native/review'
 
 /* A third rule joined the two above once the journal learned to sync.
 
@@ -54,7 +55,9 @@ export interface Draft {
 export async function addKeep(draft: Draft) {
   /* The uid is minted here and never again. It is what lets the other device
      recognise this keep after it has been edited — see `Entry.uid`. */
-  return db.entries.add({ ...draft, uid: crypto.randomUUID(), createdAt: Date.now() } as Entry)
+  const id = await db.entries.add({ ...draft, uid: crypto.randomUUID(), createdAt: Date.now() } as Entry)
+  noteUse()
+  return id
 }
 
 /** An edit to a keep already on the thread — because people mistype, misremember
