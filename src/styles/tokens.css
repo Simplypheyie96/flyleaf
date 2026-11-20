@@ -839,8 +839,12 @@
      shorter, so it is not what sets the height. Anything else that sticks to the
      bottom of a scrolling column has to clear this or it lands on the bar.
      Measured here once so a route never has to guess the shell's dimensions;
-     App.module.css offsets the bar from the same --space-4. */
-  --bar-clear: calc(var(--space-4) + var(--fab-size) + env(safe-area-inset-bottom, 0px));
+     App.module.css offsets the bar by the same --bar-lift. */
+  /* How far the bar sits off the bottom edge. On a phone with a home
+     indicator the inset alone already clears it, so the bar tucks a little into
+     that inset instead of stacking a full gap on top of it. */
+  --bar-lift: max(var(--space-4), calc(env(safe-area-inset-bottom, 0px) - var(--space-2)));
+  --bar-clear: calc(var(--bar-lift) + var(--fab-size));
 
   /* ---- Motion ----
      Paper has weight. Nothing here snaps, and nothing here bounces — a kept

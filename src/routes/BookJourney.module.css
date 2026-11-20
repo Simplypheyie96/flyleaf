@@ -1670,9 +1670,7 @@
    toast you cannot undo from. */
 .dock {
   position: sticky;
-  inset-block-end: calc(
-    env(safe-area-inset-bottom, 0px) + var(--space-4) + var(--fab-size) + var(--space-3)
-  );
+  inset-block-end: calc(var(--bar-lift) + var(--fab-size) + var(--space-3));
   z-index: 5;
   display: flex;
   justify-content: center;
@@ -1719,7 +1717,7 @@
   --keep-step: 0px;
 
   position: fixed;
-  inset-block-end: calc(env(safe-area-inset-bottom, 0px) + var(--space-4));
+  inset-block-end: var(--bar-lift);
   inset-inline-end: var(--space-5);
   z-index: 5;
   display: grid;
