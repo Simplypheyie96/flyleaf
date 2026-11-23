@@ -615,3 +615,13 @@
     animation: none;
   }
 }
+
+/* The pager's steps stay 24px to the eye; the finger gets 36. */
+.pagerStep {
+  position: relative;
+}
+.pagerStep::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
