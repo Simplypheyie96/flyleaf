@@ -35,7 +35,7 @@
    button three inches from the first was the app asking the reader to work
    out which "+" they meant. */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
@@ -73,6 +73,9 @@ import PlateSheet from '../journey/PlateSheet'
 import FairCopySheet from '../journey/FairCopySheet'
 import BookMenu from '../journey/BookMenu'
 import { KIND, KINDS, SIDE } from '../journey/kinds'
+import { PAGES_EVENT, getJournalStyle } from '../journey/pageStyle'
+import { palette } from '../books/CoverArt'
+import { seedFrom } from '../books/seed'
 import { colophonTail, epigraph, exportAllEntriesAsText, finis, keptLabel, tally } from '../journey/lexicon'
 import { finish, removeKeep, setDates, setFormats } from '../journey/keeps'
 import {
@@ -142,8 +145,20 @@ interface NotchProps {
   onDelete: (keep: Entry) => void
 }
 
+/* Washi tones for the day strips, turning over day by day. */
+const TAPES = ['--color-accent', '--color-quote', '--color-place', '--color-character', '--color-voice']
+
+/** "Sat 21 June", read at local midnight so a day never slips west of UTC. */
+function dayLabel(iso: string) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+  })
+}
+
 function Notch({ keep, tie, showSide, onEdit, onShare, onDelete }: NotchProps) {
-  const { Icon, hue, side } = KIND[keep.type]
+  const { hue, side } = KIND[keep.type]
   return (
     <li
       id={`keep-${keep.id}`}
@@ -160,9 +175,8 @@ function Notch({ keep, tie, showSide, onEdit, onShare, onDelete }: NotchProps) {
       data-kind={keep.type}
     >
       <span className={styles.gutter} aria-hidden="true">
-        <span className={styles.knot}>
-          <Icon size={13} />
-        </span>
+        {/* A bead on the twine, in the kind's colour: one keep. */}
+        <span className={`${styles.knot} ${styles.bead}`} />
       </span>
       <div className={styles.hang}>
         {/* When, where, and which substance. It used to name the *kind* here
@@ -263,6 +277,14 @@ function BookJourney() {
     setAdding(kind)
     setQuery({}, { replace: true })
   }, [query, setQuery])
+  /* Thread or notebook: the reader's pick, in Settings → Pages. */
+  const [journal, setJournal] = useState(getJournalStyle)
+  useEffect(() => {
+    const sync = () => setJournal(getJournalStyle())
+    window.addEventListener(PAGES_EVENT, sync)
+    return () => window.removeEventListener(PAGES_EVENT, sync)
+  }, [])
+  const notebook = journal === 'notebook'
   const scroller = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
   const keepIt = useRef<HTMLButtonElement>(null)
@@ -910,7 +932,7 @@ function BookJourney() {
                 rows deep and ate a third of the pinned head, and dropping the
                 names to fit them on one row made seven identical grey glyphs
                 nobody should have to decode. Names stay; the row scrolls. */}
-            <div className={styles.tabs} role="group" aria-label="Show only">
+            <div className={styles.tabs} role="group" aria-label="Show only" hidden={notebook}>
               <button
                 type="button"
                 className={styles.tab}
@@ -978,50 +1000,106 @@ function BookJourney() {
               opened it" above today's keep would read as the latest news. Both
               survive every filter — they are where the thread is tied on and
               off, not entries that happen to be of some kind. */}
-          <ol className={styles.thread}>
-            {forward ? seal : closing}
-            {rows.map(({ keep, tie }) => (
-              <Notch
-                key={keep.id}
-                keep={keep}
-                tie={tie}
-                showSide={showSide}
-                onEdit={setEditing}
-                onShare={setSharing}
-                onDelete={(k) => setDeleteTarget(k)}
-              />
-            ))}
+          {(() => {
+            /* DAYS: a washi strip on the thread (or a dated line in the
+               notebook) wherever the day changes. Only when the order is by
+               the day kept; in page order the days interleave. */
+            const byDay = sift.order !== 'book'
+            const list = (
+              <ol className={styles.thread} data-journal={journal}>
+                {forward ? seal : closing}
+                {rows.map(({ keep, tie }, i) => {
+                  const day = byDay && keep.keptOn !== rows[i - 1]?.keep.keptOn
+                  return (
+                    <Fragment key={keep.id}>
+                      {day ? (
+                        <li className={styles.day} aria-hidden="true">
+                          <span
+                            className={notebook ? styles.nbDay : `j-tape ${styles.dayTape}`}
+                            style={{ '--tone': `var(${TAPES[i % TAPES.length]})` } as CSSProperties}
+                          >
+                            {dayLabel(keep.keptOn)}
+                          </span>
+                        </li>
+                      ) : null}
+                      <Notch
+                        keep={keep}
+                        tie={tie}
+                        showSide={showSide}
+                        onEdit={setEditing}
+                        onShare={setSharing}
+                        onDelete={(k) => setDeleteTarget(k)}
+                      />
+                    </Fragment>
+                  )
+                })}
             {forward ? closing : seal}
 
-            {/* ── THE DESKTOP WAY IN ───────────────────────────────────
-                Hidden below 1024, where the corner button is already right:
-                on a phone the corner IS beside the thread. On a desk it is
-                not — the column is 640 centred, so a 56px unlabelled disc in
-                the window's corner parks the only action on the page out in
-                open sky, diagonally away from everything the reader is
-                looking at. That is what made it hard to find.
+                {/* ── THE DESKTOP WAY IN ───────────────────────────────────
+                    Hidden below 1024, where the corner button is already right:
+                    on a phone the corner IS beside the thread. On a desk it is
+                    not — the column is 640 centred, so a 56px unlabelled disc in
+                    the window's corner parks the only action on the page out in
+                    open sky, diagonally away from everything the reader is
+                    looking at. That is what made it hard to find.
 
-                So on a desk it hangs off the last knot instead, in reading
-                order, exactly where the eye already is when it reaches the
-                bottom of what has been kept. It was a blank ruled sheet at
-                first, which was prettier and slower to read as a control —
-                so it is a plain labelled button now. It opens the same
-                capture sheet the corner button opens; nothing about keeping
-                has changed except where the invitation sits. */}
-            <li className={`${styles.notch} ${styles.blankNotch}`} data-kind="thread" data-up="">
-              <span className={styles.gutter} aria-hidden="true">
-                <span className={styles.knot}>
-                  <KeepIcon size={13} />
-                </span>
-              </span>
-              <div className={styles.hang}>
-                <button type="button" className={styles.blank} onClick={() => setAdding('note')}>
-                  <KeepIcon size={17} />
-                  Keep something
-                </button>
+                    So on a desk it hangs off the last knot instead, in reading
+                    order, exactly where the eye already is when it reaches the
+                    bottom of what has been kept. It was a blank ruled sheet at
+                    first, which was prettier and slower to read as a control —
+                    so it is a plain labelled button now. It opens the same
+                    capture sheet the corner button opens; nothing about keeping
+                    has changed except where the invitation sits. */}
+                <li className={`${styles.notch} ${styles.blankNotch}`} data-kind="thread" data-up="">
+                  <span className={styles.gutter} aria-hidden="true">
+                    <span className={styles.knot}>
+                      <KeepIcon size={13} />
+                    </span>
+                  </span>
+                  <div className={styles.hang}>
+                    <button type="button" className={styles.blank} onClick={() => setAdding('note')}>
+                      <KeepIcon size={17} />
+                      Keep something
+                    </button>
+                  </div>
+                </li>
+              </ol>
+            )
+            if (!notebook) return list
+            const ground = palette(seedFrom(book.title, book.author)).ground
+            return (
+              <div className={styles.notebook} style={{ '--nb-hue': ground } as CSSProperties}>
+                <div className={`j-paper j-dots j-bind-l ${styles.nbPage}`}>
+                  <span className={`j-ribbon ${styles.nbRibbon}`} aria-hidden="true" />
+                  {list}
+                </div>
+                {/* DIVIDERS: a tab of coloured plastic for each kind, down the
+                    page's edge. Open one to read only that kind. */}
+                <div className={styles.dividers} role="group" aria-label="Show only">
+                  <button
+                    type="button"
+                    className={styles.dv}
+                    aria-pressed={sift.types.length === 0}
+                    onClick={() => setSift((s) => ({ ...s, types: [] }))}
+                  >
+                    <span>All</span>
+                  </button>
+                  {KINDS.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={styles.dv}
+                      aria-pressed={sift.types.length === 1 && sift.types[0] === t}
+                      style={{ '--k': `var(${KIND[t].hue})` } as CSSProperties}
+                      onClick={() => setSift((s) => ({ ...s, types: [t] }))}
+                    >
+                      <span>{KIND[t].label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </li>
-          </ol>
+            )
+          })()}
 
           {/* Two empty states on one leaf, and DELIBERATELY NOT THE SAME
               CREATURE. They are two different nothings: a filter came up dry

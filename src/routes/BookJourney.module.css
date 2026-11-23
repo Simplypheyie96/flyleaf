@@ -2067,3 +2067,152 @@
   margin-block-start: calc(-1 * var(--space-6));
   padding-block-start: 0;
 }
+
+/* ================= The journal pass (2026-11-23) ================= */
+
+/* TWINE, NOT A DASHED LINE: the thread every keep is strung on. */
+.gutter::before,
+.gutter::after {
+  border-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(155deg, var(--j-twine-a) 0 2px, var(--j-twine-b) 2px 3.4px);
+}
+
+/* A BEAD for each keep, threaded on the twine, in the kind's colour. */
+.bead {
+  border: 0;
+  background:
+    radial-gradient(circle at 42% 38%, oklch(1 0 0 / 0.9) 0 1.3px, transparent 3.2px),
+    radial-gradient(circle at 50% 52%, var(--kind) 0 5px, color-mix(in oklab, var(--kind) 62%, black) 7px, transparent 7.6px),
+    linear-gradient(to right, transparent calc(50% - 1.5px), var(--j-twine-b) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  filter: drop-shadow(1px 2px 1.5px rgb(40 30 60 / 0.3));
+}
+
+/* A DAY: washi across the thread, the twine showing through it. */
+.day {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  padding-block: var(--space-1) var(--space-4);
+  list-style: none;
+}
+.day::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--gutter) / 2);
+  inline-size: 3px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: repeating-linear-gradient(155deg, var(--j-twine-a) 0 2px, var(--j-twine-b) 2px 3.4px);
+}
+.dayTape {
+  grid-column: 1 / -1;
+  justify-self: start;
+  rotate: -2deg;
+  padding-inline: 30px 18px;
+  margin-inline-start: 2px;
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] .dayTape {
+  mix-blend-mode: normal;
+}
+
+/* J6 · THE NOTEBOOK: a dot-grid page bound in gold wire, the book's own
+   colour as the board behind it, and dividers down the edge. */
+.notebook {
+  position: relative;
+  margin: var(--space-2) 40px 0 26px;
+}
+.notebook::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 6px -10px -10px 4px;
+  border-radius: 4px 10px 10px 4px;
+  background-color: oklch(0.6 0.09 var(--nb-hue, 320));
+  background-image: var(--j-fibre);
+  background-blend-mode: var(--j-fibre-blend);
+  box-shadow: var(--j-cast);
+}
+.nbPage {
+  position: relative;
+  z-index: 2;
+  min-height: 600px;
+  padding: var(--space-5) var(--space-3) var(--space-6) var(--space-6);
+}
+.nbPage .thread {
+  margin-inline-start: 0;
+}
+.nbRibbon {
+  top: -6px;
+  right: 18px;
+  height: 34px;
+  z-index: 4;
+}
+.nbDay {
+  grid-column: 2;
+  font-family: var(--font-hand);
+  font-weight: var(--weight-hand-strong);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+.nbPage .day::before {
+  inset-block: 0;
+}
+.dividers {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: -40px;
+  top: 18px;
+  display: grid;
+  gap: 3px;
+}
+.dv {
+  --k: var(--color-ink);
+  inline-size: 38px;
+  min-block-size: 64px;
+  display: grid;
+  place-items: center;
+  padding: 6px 0 6px 6px;
+  border: 0;
+  border-radius: 0 10px 10px 0;
+  background:
+    linear-gradient(90deg, oklch(1 0 0 / 0.35), transparent 60%),
+    color-mix(in oklab, var(--k) 34%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k) 30%, transparent), 2px 2px 4px -2px rgb(40 45 80 / 0.3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dv span {
+  writing-mode: vertical-rl;
+  font-family: var(--font-app);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: color-mix(in oklab, var(--k) 40%, oklch(0.25 0.015 255));
+}
+.dv[aria-pressed='true'] {
+  position: relative;
+  z-index: 3;
+  inline-size: 44px;
+  margin-inline-start: -6px;
+  background: var(--j-cream) var(--j-fibre);
+  box-shadow: 3px 3px 8px -4px rgb(30 45 80 / 0.35);
+}
+.dv[aria-pressed='true'] span {
+  color: var(--color-ink);
+}
+.dv:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* In the notebook the dividers choose the kind, so the row keeps only Order. */
+.tabs[hidden] {
+  display: none;
+}
+.tabs[hidden] + .sortBtn {
+  margin-inline-start: auto;
+}
