@@ -1,0 +1,176 @@
+/* Journal materials, shared by every screen (2026-11-23).
+   One physical journal under one light, top-left. The tokens live in
+   tokens.css (--j-*); these are the objects made from them. Each has one job,
+   and nothing here is decoration for its own sake. */
+
+/* Paper: fibre, a lit edge, a cast shadow. `--stock` picks the sheet. */
+.j-paper {
+  position: relative;
+  background-color: var(--stock, var(--j-cream));
+  background-image: var(--j-fibre);
+  background-blend-mode: var(--j-fibre-blend);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 0.5px oklch(1 0 0 / 0.5), var(--j-cast);
+}
+
+/* A pad: the sheets left underneath show at the bottom edge. */
+.j-pad {
+  box-shadow:
+    inset 0 0 0 0.5px oklch(1 0 0 / 0.5),
+    0 2px 0 -0.5px var(--stock, var(--j-cream)), 0 2.5px 0 -0.5px var(--j-edge),
+    0 4.5px 0 -1px var(--stock, var(--j-cream)), 0 5px 0 -1px var(--j-edge),
+    0 7px 0 -1.5px var(--stock, var(--j-cream)), 0 7.5px 0 -1.5px var(--j-edge),
+    var(--j-cast);
+}
+
+.j-deckle {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 95% 99%, 89% 100%, 82% 99.2%, 76% 100%, 69% 99%, 61% 100%, 54% 99.3%, 47% 100%, 39% 99%, 31% 100%, 24% 99.2%, 16% 100%, 9% 99%, 0 100%);
+}
+
+/* Gold wire: left for a book's journal, top for a pad. */
+.j-bind-l::before,
+.j-bind-t::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.j-bind-l::before {
+  left: -20px;
+  top: 10px;
+  bottom: 10px;
+  width: 40px;
+  background: url(/journal/coil-y.svg) 0 0 / 40px 26px;
+  background-repeat: no-repeat space;
+}
+.j-bind-t::before {
+  top: -20px;
+  left: 10px;
+  right: 10px;
+  height: 40px;
+  background: url(/journal/coil-x.svg) 0 0 / 26px 40px;
+  background-repeat: space no-repeat;
+}
+
+.j-ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 33px, color-mix(in oklab, var(--j-pen) 30%, transparent) 33px 34px);
+}
+
+.j-dots {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 30%, transparent) 0 0.9px, transparent 1.3px), var(--j-fibre);
+  background-size: 18px 18px, auto;
+  background-position: 9px 9px, 0 0;
+}
+
+/* Washi: translucent, fibrous, torn. One job: a date, or holding a photo. */
+.j-tape {
+  display: inline-block;
+  padding: 4px 16px 3px;
+  font-family: var(--font-hand);
+  font-weight: var(--weight-hand-strong);
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--color-ink);
+  background-color: color-mix(in oklab, var(--tone, var(--color-accent)) 42%, white);
+  background-image: var(--j-fibre), repeating-linear-gradient(-45deg, oklch(1 0 0 / 0.45) 0 4px, transparent 4px 9px);
+  opacity: 0.92;
+  clip-path: polygon(2% 0, 98% 0, 100% 16%, 97.5% 33%, 99.6% 51%, 97% 68%, 100% 85%, 98% 100%, 2% 100%, 0 83%, 2.6% 66%, 0.4% 48%, 3% 31%, 0 14%);
+}
+[data-theme='dark'] .j-tape {
+  color: oklch(0.25 0.015 255);
+}
+.j-tape-plain {
+  background-image: var(--j-fibre);
+}
+
+/* A 3D sticker: die-cut white border, lifted off the page. */
+.j-sticker {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex: none;
+  filter:
+    drop-shadow(1.4px 0 0 var(--j-sticker-edge)) drop-shadow(-1.4px 0 0 var(--j-sticker-edge))
+    drop-shadow(0 1.4px 0 var(--j-sticker-edge)) drop-shadow(0 -1.4px 0 var(--j-sticker-edge))
+    drop-shadow(1px 2px 1.5px rgb(40 45 80 / 0.28));
+}
+.j-prop {
+  object-fit: contain;
+  filter: drop-shadow(3px 5px 3px rgb(60 50 40 / 0.28));
+}
+
+/* A bead on the thread is a keep, in its kind's colour (`--k`). */
+.j-bead {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex: none;
+  background:
+    radial-gradient(circle at 34% 30%, oklch(1 0 0 / 0.9) 0 10%, transparent 32%),
+    radial-gradient(circle at 50% 55%, var(--k) 45%, color-mix(in oklab, var(--k) 65%, black) 100%);
+  box-shadow: 1px 2px 2px rgb(40 30 60 / 0.3);
+}
+
+/* Twisted twine: put on a ::before that is positioned by its owner. */
+.j-twine {
+  width: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(155deg, var(--j-twine-a) 0 2px, var(--j-twine-b) 2px 3.4px);
+  box-shadow: 1px 1px 1px rgb(60 50 40 / 0.18);
+}
+
+/* Satin ribbon: where you are. */
+.j-ribbon {
+  position: absolute;
+  width: 11px;
+  background: var(--j-satin);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  pointer-events: none;
+}
+
+/* Brass plate: names a shelf. */
+.j-plate {
+  display: inline-block;
+  padding: 2px;
+  border-radius: 3px;
+  background: var(--j-brass);
+  box-shadow: 0 1px 2px rgb(60 45 20 / 0.35);
+}
+.j-plate > span {
+  display: block;
+  padding: 3px 10px 2px;
+  border-radius: 1.5px;
+  background: oklch(0.978 0.013 85) var(--j-fibre);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: oklch(0.25 0.015 255);
+  white-space: nowrap;
+  box-shadow: inset 0 1px 2px rgb(60 45 20 / 0.25);
+}
+
+/* Flags: sticky tabs out of a book's pages, one per kind kept in it. */
+.j-flags {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.j-flags > i {
+  width: var(--fw, 13px);
+  height: var(--fh, 24px);
+  border-radius: 1.5px 1.5px 0 0;
+  background: color-mix(in oklab, var(--k) 88%, white);
+  box-shadow: inset 0 6px 6px -4px oklch(1 0 0 / 0.5), 0 1px 1px rgb(40 30 60 / 0.15);
+}
+.j-flags > i:nth-child(2n) {
+  height: calc(var(--fh, 24px) * 0.8);
+  margin-top: calc(var(--fh, 24px) * 0.2);
+  rotate: 3deg;
+}
+.j-flags > i:nth-child(3n) {
+  rotate: -2deg;
+}

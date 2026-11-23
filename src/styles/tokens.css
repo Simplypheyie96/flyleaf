@@ -8,6 +8,29 @@
    ============================================================ */
 
 :root {
+  /* ---- Journal materials (2026-11-23) ----
+     One physical journal under one light, top-left. Each object has one job:
+     gold wire binds a page, washi holds a date or a photo, a die-cut sticker is
+     a kind, a bead on twine is a keep, a flag is a kind kept in a book, a brass
+     plate names a shelf, a satin ribbon marks where you are. */
+  --j-fibre: url(/journal/paper.svg);
+  --j-cream: oklch(0.978 0.013 85);
+  --j-white: oklch(0.99 0.004 240);
+  --j-sticky: oklch(0.955 0.075 96);
+  --j-kraft: oklch(0.86 0.04 72);
+  --j-board: oklch(0.935 0.02 78); /* the alcove's plaster */
+  --j-plank: oklch(0.955 0.014 80);
+  --j-edge: oklch(0.86 0.02 80); /* sheet edges under a pad */
+  --j-pen: oklch(0.42 0.09 252);
+  --j-twine-a: oklch(0.8 0.04 70);
+  --j-twine-b: oklch(0.6 0.05 60);
+  --j-fibre-blend: multiply;
+  --j-brass: linear-gradient(160deg, #f6e6bd, #c7a466 45%, #9a7a45 70%, #e7cf98);
+  --j-satin: linear-gradient(90deg, oklch(0.42 0.1 20), oklch(0.56 0.12 22) 45%, oklch(0.47 0.11 20));
+  --j-cast: 0 0.5px 1px rgb(40 35 60 / 0.18), 0 6px 12px -6px rgb(40 45 80 / 0.22), 0 24px 36px -22px rgb(40 45 80 / 0.34);
+  --j-cast-low: 0 0.5px 1px rgb(40 35 60 / 0.16), 0 4px 8px -4px rgb(40 45 80 / 0.2);
+  --j-sticker-edge: #fff;
+
   color-scheme: light;
 
   /* ---- Sky (page atmosphere) ---- */
@@ -920,6 +943,23 @@
 }
 
 [data-theme='dark'] {
+  /* Journal materials after dark: the same objects by lamplight. Paper is a
+     warm dusk stock, shadows are deeper, washi glows rather than darkens. */
+  --j-cream: oklch(0.31 0.02 262);
+  --j-white: oklch(0.33 0.02 262);
+  --j-sticky: oklch(0.86 0.07 96);
+  --j-kraft: oklch(0.72 0.045 72);
+  --j-board: oklch(0.27 0.022 264);
+  --j-plank: oklch(0.36 0.02 262);
+  --j-edge: oklch(0.22 0.02 264);
+  --j-pen: oklch(0.82 0.06 252);
+  --j-twine-a: oklch(0.72 0.04 70);
+  --j-twine-b: oklch(0.5 0.05 60);
+  --j-fibre-blend: soft-light;
+  --j-cast: 0 0.5px 1px rgb(0 0 10 / 0.4), 0 6px 12px -6px rgb(0 0 10 / 0.45), 0 24px 36px -22px rgb(0 0 10 / 0.6);
+  --j-cast-low: 0 0.5px 1px rgb(0 0 10 / 0.35), 0 4px 8px -4px rgb(0 0 10 / 0.4);
+  --j-sticker-edge: oklch(0.95 0.01 85);
+
   color-scheme: dark;
 
   --color-sky-high: oklch(0.26 0.04 268); /* dusk indigo, top */

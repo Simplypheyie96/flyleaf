@@ -37,6 +37,35 @@
   min-inline-size: 0;
 }
 
+.dateline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.day {
+  font-family: var(--font-read);
+  font-weight: var(--weight-display-read);
+  font-size: 4.25rem;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+  color: var(--color-ink);
+}
+
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-app);
+  font-weight: 700;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
 /* The hour. A caption, and now sized like one — 13, which is where every other
    piece of secondary copy in the app sits. It was 14 and carrying the line on
    its own; it is not the line any more, so it stops trying to be. */
@@ -64,16 +93,11 @@
    Cap-matched like the other headings, so 24 here is the same optical size as
    24 anywhere else. */
 .who {
-  display: block;
-  margin: 1px 0 0;
   font-family: var(--font-read);
   font-size-adjust: var(--font-adjust-cap);
   font-weight: var(--weight-display-read);
-  font-size: var(--text-2xl);
-  line-height: 1.15;
+  font-size: var(--text-lg);
   color: var(--color-accent-text);
-  /* A handle can be one long unbroken word. Better a broken name than a name
-     that pushes the portrait off the screen. */
   overflow-wrap: anywhere;
 }
 

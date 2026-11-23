@@ -50,6 +50,7 @@ import '@fontsource/kalam/300.css'
 import '@fontsource/kalam/400.css'
 import './styles/tokens.css'
 import './styles/motion.css'
+import './styles/journal.css'
 import './index.css'
 import { applyTheme, getPref } from './theme'
 /* The demo shelf is gone. What remains is the sweep that takes it back off

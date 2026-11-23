@@ -37,7 +37,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import FormatRow from '../components/FormatRow'
 import GlassSurface from '../components/GlassSurface'
@@ -253,6 +253,16 @@ function BookJourney() {
      rail is made of. */
   const [parked, setParked] = useState(false)
   const [keepStep, setKeepStep] = useState(0)
+  /* Home's sticker sheet opens a book straight onto the kind that was
+     peeled: `?keep=quote`. Read once, then dropped from the address so a
+     reload or Back does not open the sheet again. */
+  const [query, setQuery] = useSearchParams()
+  useEffect(() => {
+    const kind = query.get('keep') as EntryType | null
+    if (!kind || !(kind in KIND)) return
+    setAdding(kind)
+    setQuery({}, { replace: true })
+  }, [query, setQuery])
   const scroller = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
   const keepIt = useRef<HTMLButtonElement>(null)

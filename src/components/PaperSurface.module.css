@@ -2,19 +2,21 @@
    field. CONTENT ONLY, never chrome. Translucent so the sky reads through. */
 .paper {
   position: relative;
-  /* background-color, not the shorthand: variants layer rules/textures
-     on background-image (see the ruled note card). */
-  background-color: var(--paper-tone, var(--card-fill));
-  -webkit-backdrop-filter: blur(var(--card-blur)) saturate(140%);
-  backdrop-filter: blur(var(--card-blur)) saturate(140%);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-md);
+  /* REAL PAPER NOW (2026-11-23, the journal pass). It was frosted glass with
+     no shadow, which made every keep a pane in the sky. A journal page is an
+     opaque sheet with fibre in it, lying under one light from the top-left,
+     so it casts. The tone picks the stock; the default stock is cream.
+     background-color, not the shorthand: variants layer rules on
+     background-image (see the ruled note card). */
+  background-color: var(--paper-tone-solid, var(--j-cream));
+  background-image: var(--j-fibre);
+  background-blend-mode: var(--j-fibre-blend);
+  border-radius: 4px;
   /* --space-5 is right for a keepsake, which is mostly the thing it holds. A
      card that is mostly controls wants less air around them, so the step is
      overridable — but from the outside, per card, and never below --space-4. */
   padding: var(--paper-pad, var(--space-5));
-  /* Fully flat: hairline + lit top edge only. No drop shadows on paper. */
-  box-shadow: inset 0 1px 0 var(--card-edge-light);
+  box-shadow: inset 0 0 0 0.5px oklch(1 0 0 / 0.45), var(--j-cast);
   rotate: var(--paper-rotate, 0deg);
 
   /* Any control printed on this card gets the on-paper frost instead of the
@@ -133,50 +135,24 @@
    sheet is opaque paper, which is also what paper resting on a table looks
    like. Stated after `.paper` so it wins on source order without a fight. */
 .solid {
-  background-color: var(--paper-tone-solid, var(--card-fallback));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  /* Paper is opaque everywhere now, so paper on glass needs nothing extra. */
 }
 
-/* Aged paper grain. */
-.paper::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: var(--grain-tile);
-}
+
 
 /* Taped variant: a translucent strip over the top edge. */
 .taped::after {
+  /* Washi, holding the sheet down: translucent, fibrous, torn. */
   content: '';
   position: absolute;
   top: calc(-1 * var(--space-3));
   left: 50%;
   width: 88px;
-  height: 26px;
+  height: 24px;
   translate: -50% 0;
   rotate: -2deg;
-  background: var(--tape-fill);
-  border-inline: 1px solid var(--tape-edge);
-  box-shadow: 0 1px 2px oklch(from var(--shadow-tint) l c h / 0.1);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .paper {
-    background-color: var(--paper-tone-solid, var(--card-fallback));
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .paper::before {
-    display: none;
-  }
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  .paper {
-    background-color: var(--paper-tone-solid, var(--card-fallback));
-  }
+  background-color: color-mix(in oklab, var(--color-accent) 42%, white);
+  background-image: var(--j-fibre), repeating-linear-gradient(-45deg, oklch(1 0 0 / 0.45) 0 4px, transparent 4px 9px);
+  opacity: 0.9;
+  clip-path: polygon(2% 0, 98% 0, 100% 16%, 97.5% 33%, 99.6% 51%, 97% 68%, 100% 85%, 98% 100%, 2% 100%, 0 83%, 2.6% 66%, 0.4% 48%, 3% 31%, 0 14%);
 }

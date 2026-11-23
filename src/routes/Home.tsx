@@ -156,6 +156,7 @@ function Keeping({ mix, kept }: { mix: { kind: EntryType; count: number }[]; kep
 
 function Home() {
   const books = useLibrary();
+  const today = new Date();
   const [name, setName] = useState(getHandle);
   const [face, setFace] = useState(getFace);
 
@@ -294,11 +295,26 @@ function Home() {
             says how much of this is theirs. A greeting is pleasant and says
             nothing, and it was the whole masthead. */}
         <header className={styles.masthead}>
+          {/* TONIGHT'S DATE, AS A JOURNAL PAGE IS HEADED (H2, 2026-11-23): the
+              day large in the serif, the weekday and month stacked beside it,
+              and the greeting under them. */}
           <div className={styles.greeting}>
-            <p className={styles.hello}>
-              {name ? `${partOfDay()},` : `${partOfDay()}.`}
+            <p className={styles.dateline}>
+              <span className={styles.day}>{today.getDate()}</span>
+              <span className={styles.when}>
+                <span>{today.toLocaleDateString(undefined, { weekday: "long" })}</span>
+                <span>{today.toLocaleDateString(undefined, { month: "long" })}</span>
+              </span>
             </p>
-            {name && <p className={styles.who}>{name}</p>}
+            <p className={styles.hello}>
+              {name ? (
+                <>
+                  {partOfDay()}, <span className={styles.who}>{name}</span>
+                </>
+              ) : (
+                `${partOfDay()}.`
+              )}
+            </p>
             {size && <p className={styles.tally}>{size}</p>}
           </div>
           {/* Decorative: the name is right beside it, so alt text here would

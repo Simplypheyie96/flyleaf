@@ -1,7 +1,128 @@
 /* Currently reading — the library card. See Shelf.tsx for why it looks so. */
 
+.stage {
+  position: relative;
+  margin-block-start: var(--space-5);
+  --tab-w: 148px;
+  --tab-x: var(--space-4);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A sheet of the pad: the gold wire along the top needs clear paper under it. */
 .plate {
-  padding: var(--space-5);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+}
+
+/* Ruled lines to write on. The invite is the pen's first line. */
+.write {
+  display: block;
+  min-height: 102px;
+  margin: var(--space-4) 0 var(--space-3);
+  padding-top: 6px;
+  font-family: var(--font-hand);
+  font-weight: var(--weight-hand);
+  font-size: 1.1875rem;
+  line-height: 34px;
+  color: color-mix(in oklab, var(--j-pen) 80%, transparent);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+.write:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The kinds, a sheet of die-cut stickers. The chosen one is peeled up and
+   leaves its outline behind; tap it again to write that kind. */
+.sheet {
+  display: flex;
+  align-items: center;
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 2px 4px;
+  border-radius: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background:
+    linear-gradient(115deg, oklch(1 0 0 / 0) 30%, oklch(1 0 0 / 0.55) 45%, oklch(1 0 0 / 0) 60%),
+    color-mix(in oklab, var(--color-ink) 4%, var(--j-white));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 7%, transparent),
+    inset 0 1px 2px color-mix(in oklab, var(--color-ink) 7%, transparent);
+}
+.sheet::-webkit-scrollbar {
+  display: none;
+}
+.slot {
+  position: relative;
+  flex: 1 0 34px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.slot:active {
+  transform: scale(0.92);
+}
+.slot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.on {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 6px;
+  font-family: var(--font-app);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.peel {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+.peel > img {
+  position: absolute;
+  inset: 0;
+  width: 30px;
+  height: 30px;
+}
+.ghost {
+  filter: brightness(0);
+  opacity: 0.08;
+}
+.peel > :global(.j-sticker) {
+  rotate: -12deg;
+  translate: -2px -6px;
+  filter:
+    drop-shadow(1.4px 0 0 var(--j-sticker-edge)) drop-shadow(-1.4px 0 0 var(--j-sticker-edge))
+    drop-shadow(0 1.4px 0 var(--j-sticker-edge)) drop-shadow(0 -1.4px 0 var(--j-sticker-edge))
+    drop-shadow(3px 7px 4px rgb(40 45 80 / 0.3));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .peel > :global(.j-sticker) {
+    animation: peel var(--dur-base) var(--ease-out) both;
+  }
+}
+@keyframes peel {
+  from { rotate: 0deg; translate: 0 0; }
 }
 
 /* The cover and the words stand on one floor: the cover's foot, the last line
@@ -166,4 +287,9 @@
   .gaugeFill {
     animation: none;
   }
+}
+
+.slot > :global(.j-sticker) {
+  width: 26px;
+  height: 26px;
 }

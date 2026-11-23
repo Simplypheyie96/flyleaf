@@ -14,9 +14,11 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BookCover from '../../components/BookCover'
-import PaperSurface from '../../components/PaperSurface'
 import Bunny from '../../rabbit/Bunny'
 import { coversOf } from '../../books/covers'
+import type { EntryType } from '../../data/db'
+import { KIND } from '../../journey/kinds'
+import { STICKER_ORDER, sticker } from '../../journey/stickers'
 import type { Book } from '../../data/db'
 import home from '../Home.module.css'
 import s from './Shelf.module.css'
@@ -28,6 +30,8 @@ function short(iso: string) {
     month: 'short',
   })
 }
+
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1)
 
 interface Props {
   /** Every open book, the one to show at the front first. */
@@ -55,7 +59,7 @@ function Card({ book, far, front, rabbit }: {
     <Link to={`/book/${book.id}`} className={s.card} draggable={false}
           tabIndex={front ? undefined : -1}>
       <BookCover title={book.title} author={book.author} covers={coversOf(book)}
-                 width={104} rotate={0} />
+                 width={84} rotate={-2} />
       <div className={s.words}>
         <h3 className={s.title}>{book.title}</h3>
         <p className={s.author}>{book.author}</p>
@@ -94,12 +98,17 @@ export default function Shelf({ books, far }: Props) {
     deck.current?.scrollBy({ left: d * pitch(), behavior: still ? 'auto' : 'smooth' })
   }
 
+  /* TONIGHT'S PAGE (H2, 2026-11-23): the book sits on a sheet of a gold-bound
+     pad, with ruled lines to write on and the kinds as a sticker sheet under
+     them. Peel a sticker to choose what you are keeping, then write. */
+  const [kind, setKind] = useState<EntryType>('note')
+  const front = books[at] ?? books[0]
+  const keep = (k: EntryType) => `/book/${front.id}?keep=${k}`
+
   return (
-    <div className={home.stage}>
-      <h2 id="currently-reading" className={home.tab}>
-        Currently reading
-      </h2>
-      <PaperSurface rotate={-0.4} className={s.plate}>
+    <div className={s.stage}>
+      <h2 id="currently-reading" className={s.hidden}>Currently reading</h2>
+      <div className={`j-paper j-pad j-bind-t ${s.plate}`}>
         <div ref={deck} className={s.deck}
              onScroll={() => setAt(Math.round((deck.current?.scrollLeft ?? 0) / pitch()))}>
           {books.map((book, i) => (
@@ -110,7 +119,29 @@ export default function Shelf({ books, far }: Props) {
             </div>
           ))}
         </div>
-      </PaperSurface>
+        <Link to={keep(kind)} className={`j-ruled ${s.write}`}>
+          {KIND[kind].invite}…
+        </Link>
+        <div className={s.sheet} role="group" aria-label="What to keep">
+          {STICKER_ORDER.map((k) => {
+            const on = k === kind
+            return on ? (
+              <Link key={k} to={keep(k)} className={`${s.slot} ${s.on}`} aria-label={KIND[k].invite}>
+                <span className={s.peel}>
+                  <img src={sticker(k)} alt="" className={s.ghost} />
+                  <img src={sticker(k)} alt="" className="j-sticker" />
+                </span>
+                {cap(KIND[k].one)}
+              </Link>
+            ) : (
+              <button key={k} type="button" className={s.slot} aria-label={cap(KIND[k].one)}
+                      onClick={() => setKind(k)}>
+                <img src={sticker(k)} alt="" className="j-sticker" />
+              </button>
+            )
+          })}
+        </div>
+      </div>
       {books.length > 1 ? (
         <div className={`${home.pager} ${s.pager}`}>
           <button type="button" className={home.pagerStep} onClick={() => step(-1)}
