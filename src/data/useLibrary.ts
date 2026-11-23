@@ -209,3 +209,17 @@ export function useFurthestPages(bookIds: number[]): Record<number, number> | un
     return far
   }, [key])
 }
+
+/** Which kinds have been kept in each book — the flags standing out of its
+    pages on the cover wall. One pass over the table; a Blob read back out of
+    IndexedDB is a handle to the file, not its bytes, so a library of voice
+    memos costs no more here than a library of quotes. */
+export function useKindsByBook(): Record<number, Set<EntryType>> | undefined {
+  return useLiveQuery(async () => {
+    const kinds: Record<number, Set<EntryType>> = {}
+    await db.entries.each((keep) => {
+      ;(kinds[keep.bookId] ??= new Set()).add(keep.type)
+    })
+    return kinds
+  }, [])
+}

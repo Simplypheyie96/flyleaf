@@ -31,7 +31,9 @@ import {
 import { formatsOf, type Book, type Entry } from '../data/db'
 import { KIND } from '../journey/kinds'
 import { KEEP, keptLabel } from '../journey/lexicon'
-import { useKeepCounts, useLatestKeeps, useLibrary } from '../data/useLibrary'
+import { useKeepCounts, useKindsByBook, useLatestKeeps, useLibrary } from '../data/useLibrary'
+import { STICKER_ORDER } from '../journey/stickers'
+import { PAGES_EVENT, getFilterStyle } from '../journey/pageStyle'
 import { shelved } from '../motion/shelfLanding'
 import { runSwitch } from '../motion/viewSwitch'
 import type { FadePhase } from '../motion/viewSwitch'
@@ -45,10 +47,10 @@ import styles from './Library.module.css'
 type ShelfView = 'Shelf' | 'Grid' | 'Feed'
 const VIEW_KEY = 'flyleaf-shelf-view'
 
-const VIEWS: { id: ShelfView; Icon: typeof ShelfIcon; hint: string }[] = [
-  { id: 'Shelf', Icon: ShelfIcon, hint: 'standing, spines out' },
-  { id: 'Grid', Icon: GridIcon, hint: 'covers in a grid' },
-  { id: 'Feed', Icon: FeedIcon, hint: 'one to a row, with the last thing kept' },
+const VIEWS: { id: ShelfView; label: string; Icon: typeof ShelfIcon; hint: string }[] = [
+  { id: 'Shelf', label: 'Shelf', Icon: ShelfIcon, hint: 'standing in an alcove, spines out' },
+  { id: 'Grid', label: 'Wall', Icon: GridIcon, hint: 'covers on the wall, a flag for each kind kept' },
+  { id: 'Feed', label: 'Feed', Icon: FeedIcon, hint: 'one to a row, with the last thing kept' },
 ]
 
 /* ---- Sorting and sifting the shelf ----
@@ -355,6 +357,9 @@ function Spine({
       <span className={styles.spineAuthor} title={book.author}>
         {fit?.author ?? book.author}
       </span>
+      {book.startedOn && !book.finishedOn ? (
+        <span className={`j-ribbon ${styles.spineRibbon}`} aria-hidden="true" />
+      ) : null}
       <OpenJourney book={book} />
     </div>
   )
@@ -609,7 +614,15 @@ function Library() {
   const [sieve, setSieve] = useState<ShelfSieve>(getStoredSieve)
   const [phase, setPhase] = useState<FadePhase>('idle')
   // Which of the two dropdown sheets is open, if either.
-  const [tool, setTool] = useState<'sort' | 'sieve' | null>(null)
+  const [tool, setTool] = useState<'sort' | 'arrange' | null>(null)
+  /* Tabs or one torn sheet: the reader's pick, in Settings → Pages. */
+  const [filters, setFilters] = useState(getFilterStyle)
+  useEffect(() => {
+    const sync = () => setFilters(getFilterStyle())
+    window.addEventListener(PAGES_EVENT, sync)
+    return () => window.removeEventListener(PAGES_EVENT, sync)
+  }, [])
+  const kinds = useKindsByBook()
 
   /* Counts drive one sort and one sieve, but they are asked for always:
      Dexie counts inside an index without materialising rows, and having them
@@ -641,6 +654,14 @@ function Library() {
   }, [libraryBooks, sieve, sort, counts, grouped])
 
   const months = useMemo(() => (grouped ? inMonths(shown) : []), [grouped, shown])
+  /* How many books each filter would leave: the number on its tab. */
+  const sieveCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        SIEVES.map(({ id }) => [id, sift(libraryBooks, id, counts ?? {}).length]),
+      ) as Record<ShelfSieve, number>,
+    [libraryBooks, counts],
+  )
 
   /* Asked for unconditionally rather than only in the Feed view: it is one
      indexed row per book, and running it here means switching into the Feed
@@ -798,14 +819,13 @@ function Library() {
      silently carried over from the last sort would make that sentence a lie
      the moment it was tapped. */
   function orderBy(next: ShelfSort) {
-    setTool(null)
+    if (tool === 'sort') setTool(null)
     if (next === sort) return
     localStorage.setItem(SORT_KEY, next)
     runSwitch(() => setSort(next), { setPhase, schedule })
   }
 
   function showOnly(next: ShelfSieve) {
-    setTool(null)
     if (next === sieve) return
     localStorage.setItem(SIEVE_KEY, next)
     runSwitch(() => setSieve(next), { setPhase, schedule })
@@ -845,12 +865,22 @@ function Library() {
             } as CSSProperties
           }
         >
+          {/* FLAGS: a sticky tab out of the pages for each kind kept in it. */}
+          <span className="j-flags" aria-hidden="true">
+            {STICKER_ORDER.filter((k) => kinds?.[book.id]?.has(k)).map((k) => (
+              <i key={k} style={{ '--k': `var(${KIND[k].hue})` } as CSSProperties} />
+            ))}
+          </span>
           <BookCover
             title={book.title}
             author={book.author}
             covers={coversOf(book)}
             size="small"
           />
+          <p className={styles.wallTitle}>{book.title}</p>
+          <p className={styles.wallMeta}>
+            {counts?.[book.id] ? `${counts[book.id]} kept` : book.author}
+          </p>
           {/* Why this one is at the front. Without it a pinned shelf just
               looks like a shelf sorted wrong — the reader can see the order
               but not the reason for it. Small, on the jacket's corner, and
@@ -945,21 +975,21 @@ function Library() {
               of the shelf, not of the search. Three pills always fit beside
               the title, so the old fold-away button this replaced is gone
               entirely. */}
-          {hasBooks && (
+          {hasBooks && filters === 'tabs' && (
             <GlassSurface className={styles.switcher}>
               <div
                 className={styles.switcherInner}
                 role="group"
                 aria-label="Shelf view"
               >
-                {VIEWS.map(({ id, Icon, hint }) => (
+                {VIEWS.map(({ id, label, Icon, hint }) => (
                   <button
                     key={id}
                     type="button"
                     className={styles.viewPill}
                     aria-pressed={view === id}
-                    aria-label={`${id} view — ${hint}`}
-                    title={`${id} — ${hint}`}
+                    aria-label={`${label} — ${hint}`}
+                    title={`${label} — ${hint}`}
                     onClick={() => choose(id)}
                   >
                     <Icon size={20} />
@@ -1003,33 +1033,53 @@ function Library() {
                 {/* aria-pressed says "a non-default choice is in force", so a
                     glance — or a screen reader pass — can tell a sorted,
                     sifted shelf from the whole one. */}
-                <button
-                  type="button"
-                  className={styles.viewPill}
-                  aria-haspopup="dialog"
-                  aria-pressed={sort !== 'added'}
-                  aria-label={`Sort — ${SORTS.find((s) => s.id === sort)?.label}`}
-                  title="Sort the shelf"
-                  onClick={() => setTool('sort')}
-                >
-                  <SortIcon size={20} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.viewPill}
-                  aria-haspopup="dialog"
-                  aria-pressed={sieve !== 'all'}
-                  aria-label={`Filter — ${SIEVES.find((s) => s.id === sieve)?.label}`}
-                  title="Show only some of the shelf"
-                  onClick={() => setTool('sieve')}
-                >
-                  <FilterIcon size={20} />
-                </button>
+                {filters === 'tabs' ? (
+                  <button
+                    type="button"
+                    className={styles.viewPill}
+                    aria-haspopup="dialog"
+                    aria-pressed={sort !== 'added'}
+                    aria-label={`Sort — ${SORTS.find((s) => s.id === sort)?.label}`}
+                    title="Sort the shelf"
+                    onClick={() => setTool('sort')}
+                  >
+                    <SortIcon size={20} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.viewPill}
+                    aria-haspopup="dialog"
+                    aria-pressed={sieve !== 'all' || sort !== 'added'}
+                    aria-label={`Arrange — ${SIEVES.find((s) => s.id === sieve)?.label}`}
+                    title="What to show, in what order, laid out how"
+                    onClick={() => setTool('arrange')}
+                  >
+                    <FilterIcon size={20} />
+                  </button>
+                )}
               </div>
             </GlassSurface>
           </div>
         )}
 
+        {/* F1 · FOLDER TABS: each filter a tab of its own paper, the chosen
+            one joined to the sheet the books sit on. */}
+        {hasBooks && !asking && filters === 'tabs' && (
+          <div className={styles.ftabs} role="group" aria-label="Show only">
+            {SIEVES.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                className={styles.ftab}
+                aria-pressed={sieve === id}
+                onClick={() => showOnly(id)}
+              >
+                {label} <b>{sieveCounts[id]}</b>
+              </button>
+            ))}
+          </div>
+        )}
         {asking && found.status === 'done' && (
           <Results
             archive={found.archive}
@@ -1048,7 +1098,11 @@ function Library() {
             book to land. Added here rather than checked by route so it stays
             true by construction: if this is on screen, so are the books. */}
         <div
-          className={[phaseClass, shelfBare ? styles.bareStage : '']
+          className={[
+            phaseClass,
+            shelfBare ? styles.bareStage : '',
+            hasBooks && filters === 'tabs' ? `j-paper ${styles.tabbed}` : '',
+          ]
             .filter(Boolean)
             .join(' ')}
           data-shelf
@@ -1088,6 +1142,9 @@ function Library() {
 
           {hasBooks && view === 'Shelf' && (
             <div className={styles.shelf} ref={board}>
+              <span className={`j-plate ${styles.plate}`}>
+                <span>{SIEVES.find((s) => s.id === sieve)?.label}</span>
+              </span>
               {shelfRows.map((row, r) => (
                 /* A board per row, each with its own ledge under it. The key is
                    the first book on the shelf rather than the row number, so a
@@ -1178,34 +1235,61 @@ function Library() {
           </div>
         </Sheet>
 
+        {/* F2 · ONE TORN SHEET: what to show, in what order, laid out how. */}
         <Sheet
-          open={tool === 'sieve'}
+          open={tool === 'arrange'}
           onClose={() => setTool(null)}
-          label="Show only some of the shelf"
-          name="sieve"
+          label="Arrange the shelf"
+          name="arrange"
+          paper
         >
-          <h2 className={styles.sheetTitle}>Show only</h2>
-          <div className={styles.viewList} role="group" aria-label="Show only">
-            {SIEVES.map(({ id, label, hint }) => (
+          <h2 className={styles.sheetTitle}>Show</h2>
+          <div className={styles.tags} role="group" aria-label="Show only">
+            {SIEVES.map(({ id, label }) => (
               <button
                 key={id}
-                ref={tool === 'sieve' && sieve === id ? chosenRow : null}
                 type="button"
-                className={styles.viewRow}
+                className={styles.tag}
                 aria-pressed={sieve === id}
                 onClick={() => showOnly(id)}
               >
-                <span className={styles.viewText}>
-                  <span className={styles.viewLabel}>{label}</span>
-                  <span className={styles.viewHint}>{hint}</span>
-                </span>
-                {sieve === id && (
-                  <span className={styles.viewTick}>
-                    <CheckIcon size={18} />
-                  </span>
-                )}
+                {label} <b>{sieveCounts[id]}</b>
               </button>
             ))}
+          </div>
+          <h2 className={styles.sheetTitle}>In what order</h2>
+          <div className={styles.order} role="group" aria-label="Sort the shelf">
+            {SORTS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                className={styles.orderRow}
+                aria-pressed={sort === id}
+                onClick={() => orderBy(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <h2 className={styles.sheetTitle}>Lay out as</h2>
+          <div className={styles.layouts} role="group" aria-label="Lay out as">
+            {VIEWS.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={styles.layout}
+                aria-pressed={view === id}
+                onClick={() => choose(id)}
+              >
+                <Icon size={22} />
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.sheetDone}>
+            <LeafButton onClick={() => setTool(null)}>
+              Show {shown.length} {shown.length === 1 ? 'book' : 'books'}
+            </LeafButton>
           </div>
         </Sheet>
       </div>

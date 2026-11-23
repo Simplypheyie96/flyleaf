@@ -25,6 +25,8 @@ interface SheetProps {
       own height is being decided by the object. Off by default: an ordinary
       sheet should be exactly as tall as the rows in it and no taller. */
   fill?: boolean
+  /** Torn from the journal's pad instead of frosted glass (2026-11-23). */
+  paper?: boolean
   children: ReactNode
 }
 
@@ -39,7 +41,7 @@ interface SheetProps {
 const DISMISS_AT = 96
 const FLICK = 0.5 // px per ms
 
-function Sheet({ open, onClose, label, name, fill = false, children }: SheetProps) {
+function Sheet({ open, onClose, label, name, fill = false, paper = false, children }: SheetProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { panel, grabProps } = useDragToDismiss(onClose)
 
@@ -77,7 +79,7 @@ function Sheet({ open, onClose, label, name, fill = false, children }: SheetProp
     >
       <GlassSurface
         ref={panel}
-        className={fill ? `${styles.panel} ${styles.fill}` : styles.panel}
+        className={[styles.panel, fill && styles.fill, paper && styles.paper].filter(Boolean).join(' ')}
       >
         {/* The grab handle. A sheet that can be pushed away has to say so —
             without it the only way out is a button in the corner, and every

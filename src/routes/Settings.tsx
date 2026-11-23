@@ -5,6 +5,13 @@ import Sheet from '../components/Sheet'
 import Sparkle from '../components/Sparkle'
 import ThemeToggle from '../components/ThemeToggle'
 import KeepStyleToggle from '../settings/KeepStyleToggle'
+import PagesToggle from '../settings/PagesToggle'
+import {
+  getFilterStyle,
+  getJournalStyle,
+  setFilterStyle,
+  setJournalStyle,
+} from '../journey/pageStyle'
 import Group, { Row } from '../settings/Group'
 import Erase from '../settings/Erase'
 import LockCard from '../settings/Lock'
@@ -74,6 +81,39 @@ function Settings() {
             <FaceCard />
             <Row title="Theme" control={<ThemeToggle />} />
             <Row title="Keep sheet" control={<KeepStyleToggle />} />
+          </Group>
+
+          {/* PAGES: the parts of the journal that come in two styles, so each
+              reader keeps the one they love. */}
+          <Group label="Pages">
+            <Row
+              title="Filters"
+              control={
+                <PagesToggle
+                  label="Filters"
+                  options={[
+                    { value: 'tabs', label: 'Tabs' },
+                    { value: 'sheet', label: 'Sheet' },
+                  ]}
+                  get={getFilterStyle}
+                  set={setFilterStyle}
+                />
+              }
+            />
+            <Row
+              title="A book's journal"
+              control={
+                <PagesToggle
+                  label="A book's journal"
+                  options={[
+                    { value: 'thread', label: 'Thread' },
+                    { value: 'notebook', label: 'Notebook' },
+                  ]}
+                  get={getJournalStyle}
+                  set={setJournalStyle}
+                />
+              }
+            />
           </Group>
 
           {/* Second of six, directly under "You" — the owner's call, and it

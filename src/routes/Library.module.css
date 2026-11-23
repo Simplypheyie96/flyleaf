@@ -986,3 +986,289 @@
   letter-spacing: var(--track-label);
   color: var(--color-ink-faint);
 }
+
+/* ================= The journal pass (2026-11-23) ================= */
+
+/* L1 · THE SHELF IS AN ARCHED ALCOVE: plaster, a cream frame, light falling
+   in from the top-left, a brass plate naming what is on it, and a satin
+   ribbon hanging from each book being read. */
+.shelf {
+  position: relative;
+  padding: 68px var(--space-3) var(--space-5);
+  border-radius: 180px 180px 10px 10px / 120px 120px 10px 10px;
+  background-color: var(--j-board);
+  background-image: var(--j-fibre);
+  background-blend-mode: var(--j-fibre-blend);
+  box-shadow:
+    0 0 0 7px var(--j-cream),
+    0 0 0 7.5px var(--j-edge),
+    inset 0 14px 26px -10px rgb(80 60 30 / 0.28),
+    inset 10px 0 18px -12px rgb(80 60 30 / 0.2),
+    inset -10px 0 18px -12px rgb(80 60 30 / 0.2),
+    var(--j-cast);
+  margin-inline: 8px;
+}
+.plate {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+}
+.shelf .board + .board {
+  margin-block-start: var(--space-5);
+}
+.shelf .ledge {
+  height: 15px;
+  margin-inline: calc(var(--space-3) * -1);
+  border-radius: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--j-plank) 0 5px,
+    var(--j-edge) 5px 6px,
+    color-mix(in oklab, var(--j-plank) 94%, black) 6px 100%
+  );
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 12px 14px -8px rgb(70 55 30 / 0.32);
+}
+.spineRibbon {
+  left: 50%;
+  bottom: -26px;
+  translate: -50% 0;
+  height: 36px;
+  z-index: 2;
+}
+
+/* L2 · THE WALL: covers hung with room for their flags and a caption. */
+.grid {
+  row-gap: var(--space-5);
+}
+.grid .book {
+  padding-top: 14px;
+  border-radius: 0;
+  isolation: isolate;
+}
+/* Behind the jacket, standing out of the pages above it. */
+.grid .book > :global(.j-flags) {
+  --fw: 13px;
+  --fh: 24px;
+  z-index: -1;
+}
+/* Two to a row on a phone: a wall of covers you can read, not thumbnails. */
+@container (max-width: 479px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+}
+.wallTitle {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-read);
+  font-weight: var(--weight-display-read);
+  font-size: var(--text-base);
+  line-height: 1.2;
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wallMeta {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) {
+  .grid .book:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* F1 · FOLDER TABS: each filter its own paper stock; the chosen one is the
+   cream of the sheet below and joins it. */
+.ftabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  /* Joined to the sheet below: the column's 32px gap is taken back. */
+  margin: calc(var(--space-6) * -1 + var(--space-3)) 0 calc(var(--space-6) * -1 - 1px);
+  padding: 6px var(--space-2) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ftabs::-webkit-scrollbar {
+  display: none;
+}
+.ftab {
+  --stock: oklch(0.94 0.03 80);
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 44px;
+  margin-inline-end: -6px;
+  padding: 12px var(--space-4) 0;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  font-family: var(--font-app);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: oklch(0.38 0.03 250);
+  background-color: var(--stock);
+  background-image: var(--j-fibre);
+  background-blend-mode: var(--j-fibre-blend);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.6), -2px -1px 4px -2px rgb(40 45 80 / 0.2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ftab:nth-child(5n + 2) { --stock: oklch(0.93 0.035 140); }
+.ftab:nth-child(5n + 3) { --stock: oklch(0.93 0.03 235); }
+.ftab:nth-child(5n + 4) { --stock: oklch(0.93 0.035 20); }
+.ftab:nth-child(5n + 5) { --stock: oklch(0.93 0.03 300); }
+.ftab b {
+  font-weight: 600;
+  font-size: var(--text-xs);
+  opacity: 0.75;
+}
+.ftab[aria-pressed='true'] {
+  --stock: var(--j-cream);
+  position: relative;
+  z-index: 2;
+  height: 48px;
+  margin-top: -4px;
+  color: var(--color-ink);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), -2px -2px 6px -3px rgb(40 45 80 / 0.25);
+}
+.ftab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+[data-theme='dark'] .ftab {
+  filter: brightness(0.82);
+}
+[data-theme='dark'] .ftab[aria-pressed='true'] {
+  filter: none;
+}
+.tabbed {
+  z-index: 1;
+  padding: var(--space-5) var(--space-3) var(--space-5);
+  border-radius: 0 12px 6px 6px;
+}
+.tabbed .shelf {
+  margin-block: var(--space-2) 0;
+}
+
+/* F2 · THE TORN SHEET: tags with a punched hole, an order list, and three
+   pictures of the layouts. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 6px;
+  margin-block-end: var(--space-6);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-4) 0 24px;
+  border: 0;
+  font-family: var(--font-app);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink-soft);
+  background-color: var(--j-white);
+  background-image: radial-gradient(circle at 11px 50%, var(--j-cream) 0 2.6px, color-mix(in oklab, var(--color-ink) 30%, transparent) 2.6px 3.2px, transparent 3.4px), var(--j-fibre);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  filter: drop-shadow(0 0 0.6px rgb(40 45 80 / 0.45)) drop-shadow(0 1.5px 1.5px rgb(40 45 80 / 0.16));
+  cursor: pointer;
+}
+.tag b {
+  font-weight: 600;
+  opacity: 0.7;
+}
+.tag[aria-pressed='true'] {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+  background-image: radial-gradient(circle at 11px 50%, var(--j-cream) 0 2.6px, transparent 3px), var(--j-fibre);
+}
+.tag:focus-visible,
+.orderRow:focus-visible,
+.layout:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.order {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-4);
+  margin-block-end: var(--space-6);
+}
+.orderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  background: none;
+  font-family: var(--font-app);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-align: start;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+.orderRow::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-ink) 40%, transparent);
+}
+.orderRow[aria-pressed='true'] {
+  color: var(--color-ink);
+}
+.orderRow[aria-pressed='true']::before {
+  box-shadow: inset 0 0 0 5px var(--color-action);
+}
+.layouts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+.layout {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--font-app);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink-soft);
+  background: var(--j-white) var(--j-fibre);
+  box-shadow: var(--j-cast-low);
+  cursor: pointer;
+}
+.layout[aria-pressed='true'] {
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-action), var(--j-cast-low);
+}
+.sheetDone {
+  display: grid;
+  margin-block-start: var(--space-6);
+}
+.sheetDone > * {
+  width: 100%;
+}
+.sheetTitle + .tags,
+.sheetTitle + .order,
+.sheetTitle + .layouts {
+  margin-block-start: calc(var(--space-1) * -1);
+}

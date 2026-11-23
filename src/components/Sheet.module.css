@@ -332,3 +332,22 @@
     padding-block-start: var(--space-5);
   }
 }
+
+/* Paper torn from the pad: cream stock, fibre, and the perforation it was
+   torn along a little under the grab handle. */
+.panel.paper,
+[data-theme='dark'] .panel.paper {
+  --glass-fill: var(--j-cream);
+  --glass-fallback: var(--j-cream);
+  background-image: var(--j-fibre);
+  background-blend-mode: var(--j-fibre-blend);
+}
+.paper::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-5);
+  top: 30px;
+  height: 4px;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 18%, transparent) 0 1.2px, transparent 1.6px) 0 0 / 9px 4px repeat-x;
+}
