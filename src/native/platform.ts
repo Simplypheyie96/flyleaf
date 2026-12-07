@@ -11,6 +11,11 @@
 const cap = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean; getPlatform?: () => string } })
   .Capacitor
 
-export const native = !!cap?.isNativePlatform?.()
+/* A store build runs only inside the apps, so there `native` is a build-time
+   constant and the bundler deletes every web-only branch (Paystack tips, install
+   prompts, web sign-in, the Drive copy) instead of shipping it hidden (App Review 5.6). */
+declare const __STORE__: boolean
+const STORE_BUILD = typeof __STORE__ === 'boolean' && __STORE__
+export const native = STORE_BUILD || !!cap?.isNativePlatform?.()
 export const ios = native && cap?.getPlatform?.() === 'ios'
 export const android = native && cap?.getPlatform?.() === 'android'

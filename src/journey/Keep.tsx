@@ -17,6 +17,7 @@ import { KIND } from './kinds'
 import { shareable } from './share'
 import { cardFor } from './cards'
 import styles from './Keep.module.css'
+declare const __PREVIEW_SEED__: boolean
 
 interface KeepProps {
   keep: Entry
@@ -33,7 +34,7 @@ function Keep({ keep, onEdit, onShare, onDelete }: KeepProps) {
   // for the one type still being decided. Absent — which is always, in the
   // app — every keep gets its real drawing.
   const [params] = useSearchParams()
-  const Card = cardFor(keep.type, params)
+  const Card = cardFor(keep.type, import.meta.env.DEV || __PREVIEW_SEED__ ? params : null)
   const one = KIND[keep.type].one
   return (
     <>

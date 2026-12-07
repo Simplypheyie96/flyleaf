@@ -19,6 +19,8 @@ export default defineConfig(({ command }) => ({
      seed off does nothing for devices that already have the demo rows;
      src/data/reset.ts is what takes those back off. */
   define: {
+    // store builds (npm run ios / android) delete web-only code: src/native/platform.ts
+    __STORE__: JSON.stringify(process.env.VITE_STORE === '1'),
     // Off in every local production build too: that is the App Store build.
     __PREVIEW_SEED__: JSON.stringify(process.env.VERCEL_ENV ? process.env.VERCEL_ENV !== 'production' : command === 'serve'),
     /* WHICH BUILD AM I LOOKING AT. Stamped in at build time and shown at the

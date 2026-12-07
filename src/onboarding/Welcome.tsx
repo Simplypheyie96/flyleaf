@@ -7,6 +7,7 @@ import { FacePicker } from '../components/Face'
 import { getFace, getHandle, hasMet, markMet, setFace, setHandle } from '../data/reader'
 import { SYNC_AVAILABLE } from '../data/cloud'
 import { warmUp } from '../data/google'
+import { native } from '../native/platform'
 import { fromDrive, otherJourney, syncNow } from '../data/sync'
 import GoogleButton from '../components/GoogleButton'
 import { markDone } from '../data/nudges'
@@ -93,7 +94,7 @@ function Welcome() {
       /* Signed in to an account that holds nothing yet: this reader's journal
          is most likely still in the Google Drive an older Flyleaf kept it in.
          Offer that door rather than landing them on an empty shelf. */
-      if (!(await otherJourney())) {
+      if (!native && !(await otherJourney())) {
         warmUp()
         setFromDriveOffer(true)
         return

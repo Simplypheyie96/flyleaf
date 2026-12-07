@@ -17,7 +17,7 @@
    document per reader per app, merged on the devices, never read on the server. */
 
 import { loadScript } from './google'
-import { ios } from '../native/platform'
+import { ios, native } from '../native/platform'
 
 const API = import.meta.env.VITE_FLYLEAF_API || 'https://api.flyleaf.cc'
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
@@ -100,6 +100,7 @@ export async function googleButton(
   fail: (message: string) => void,
   expect?: string,
 ) {
+  if (native) return   // web only: the store apps sign in natively
   await loadScript()
   const gis = window.google?.accounts?.id
   if (!gis) throw new Error('Could not reach Google. Check your connection and try again.')

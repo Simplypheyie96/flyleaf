@@ -9,6 +9,8 @@
    So the event is caught at module scope, the moment the app boots, and kept.
    Components subscribe to the fact of it rather than racing for it. */
 
+import { native } from '../native/platform'
+
 type InstallEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -21,18 +23,21 @@ function changed() {
   watchers.forEach((tell) => tell())
 }
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  // Held back so the browser's own bar does not appear on top of the app's
-  // invitation; the same event is fired later, from our button.
-  event.preventDefault()
-  offer = event as InstallEvent
-  changed()
-})
+/* web only: the store apps install from the store */
+if (!native) {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    // Held back so the browser's own bar does not appear on top of the app's
+    // invitation; the same event is fired later, from our button.
+    event.preventDefault()
+    offer = event as InstallEvent
+    changed()
+  })
 
-window.addEventListener('appinstalled', () => {
-  offer = null
-  changed()
-})
+  window.addEventListener('appinstalled', () => {
+    offer = null
+    changed()
+  })
+}
 
 export function canInstall() {
   return offer !== null

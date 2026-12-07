@@ -295,6 +295,7 @@ async function forget(remove: () => Promise<void>): Promise<void> {
     follows. The Drive copy itself is left alone; removing it is forgetDrive.
     Returns the keeps it brought, or null when that Drive held no journey. */
 export async function fromDrive(): Promise<number | null> {
+  if (native) return null   // web only: the store apps never had a Drive copy
   await signIn()
   const file = await findJourney(await silentToken())
   if (!file) return null
@@ -310,6 +311,7 @@ export async function fromDrive(): Promise<number | null> {
     no row in Drive's own list, so this button is the only way to remove it.
     Returns how many files went. */
 export async function forgetDrive(): Promise<number> {
+  if (native) return 0
   await signIn()
   try {
     return await dropAllJourneys(await silentToken())

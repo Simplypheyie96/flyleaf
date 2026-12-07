@@ -89,7 +89,7 @@ function SyncCard() {
   const [note, setNote] = useState<Note>(null)
   const [open, setOpen] = useState(false)
   const [who, setWho] = useState(account)
-  const [drive, setDrive] = useState(usedDrive)
+  const [drive, setDrive] = useState(() => !native && usedDrive())
   /* Set when this device and the account both already hold a journey and the
      reader has not yet said what to do about it, with WHERE and WHEN the other
      one was last written, because that is the fact the question turns on. */
@@ -109,7 +109,7 @@ function SyncCard() {
       setOn(optedIn())
       setAt(lastSync())
       setWho(account())
-      setDrive(usedDrive())
+      setDrive(!native && usedDrive())
     }
     window.addEventListener('flyleaf-sync', refresh)
     return () => window.removeEventListener('flyleaf-sync', refresh)
@@ -117,7 +117,7 @@ function SyncCard() {
 
   /* Google's script, fetched now rather than during the press: Safari opens a
      popup only from inside the gesture that asked for it. */
-  useEffect(warmUp, [])
+  useEffect(() => { if (!native) warmUp() }, [])
 
   if (!SYNC_AVAILABLE) return null
 
