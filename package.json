@@ -9,8 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "guard:cards": "node scripts/cardpad.mjs",
-    "ios": "VITE_STORE=1 npm run build && rm -rf dist/google*.html dist/robots.txt dist/sitemap.xml dist/screenshots && npx cap sync ios",
-    "android": "VITE_STORE=1 npm run build && rm -rf dist/google*.html dist/robots.txt dist/sitemap.xml dist/screenshots && npx cap sync android",
+    "ios": "VITE_STORE=1 npm run build && rm -rf dist/google*.html dist/robots.txt dist/sitemap.xml dist/screenshots && node scripts/store-html.mjs \"Flyleaf Journal\" && npx cap sync ios",
+    "android": "VITE_STORE=1 npm run build && rm -rf dist/google*.html dist/robots.txt dist/sitemap.xml dist/screenshots && node scripts/store-html.mjs \"Flyleaf Journal\" && npx cap sync android",
     "android:bundle": "npm run android && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
