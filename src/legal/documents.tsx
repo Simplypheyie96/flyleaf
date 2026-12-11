@@ -97,9 +97,9 @@ const privacy: Doc = {
     `Everything you write, record and keep stays in ${native ? 'the app' : 'this browser'}, on this device, unless you sign in to sync.`,
     'If you sign in to sync, your journey is kept on Flyleaf’s servers, private to your account, so your other devices can have it. You can remove it from Settings at any time.',
     native
-      ? 'Flyleaf reaches the internet for three things only: to look up a book you searched for, to sync if you asked it to, and to take a tip if you offer one.'
+      ? 'Flyleaf reaches the internet only to look up a book you searched for, to sync if you asked it to, and to reach the App Store when you buy the Unlock, restore it or leave a tip.'
       : 'Flyleaf reaches the internet for five things only: to load itself, to count that it was opened, to look up a book you searched for, to sync if you asked it to, and to take a tip if you offer one.',
-    `Without syncing, nothing is held on our side, so ${native ? 'deleting the app' : 'clearing this browser'} clears your journey. Saving a copy — or syncing — is how you keep it.`,
+    `Without syncing, nothing is held on our side, so ${native ? 'deleting the app' : 'clearing this browser'} clears your journey. Saving a copy or syncing is how you keep it.`,
   ],
   body: [
     {
@@ -111,16 +111,23 @@ const privacy: Doc = {
             could not tell you what is in your library if you asked us, because
             we have never had it.
           </p>
-          <p>
-            There is one exception, and it is worth being exact about. Flyleaf
-            counts page views: that a page was opened, when, and which country
-            it was opened from. No cookie is set, nothing is stored on your
-            device, and there is no identifier joining one visit to the next
-            into a person. The address is stripped before it is sent, so
-            opening a book is counted as <em>a book</em> and never as which
-            one. It exists so we can tell whether anyone is using Flyleaf at
-            all.
-          </p>
+          {native ? (
+            <p>
+              The app counts nothing. It has no analytics and does not report
+              that it was opened.
+            </p>
+          ) : (
+            <p>
+              There is one exception, and it is worth being exact about. Flyleaf
+              counts page views: that a page was opened, when, and which country
+              it was opened from. No cookie is set, nothing is stored on your
+              device, and there is no identifier joining one visit to the next
+              into a person. The address is stripped before it is sent, so
+              opening a book is counted as <em>a book</em> and never as which
+              one. It exists so we can tell whether anyone is using Flyleaf at
+              all.
+            </p>
+          )}
           <p>
             <strong>If you sign in to sync.</strong> Signing in with {native ? 'Apple or Google' : 'Google'}
             creates a Flyleaf account. {native ? 'Apple or Google tells' : 'Google tells'} us your email address and
@@ -130,10 +137,10 @@ const privacy: Doc = {
             each device until it signs out or goes unused for 400 days.
           </p>
           <p>
-            The name you pick when you first open Flyleaf is stored in your own
-            browser so the app can greet you. It is not sent anywhere, and it is
-            not a username — nobody else can see it, and nobody is checking
-            whether it is taken.
+            The name you pick when you first open Flyleaf is stored {native ? 'on this device' : 'in your own browser'} so
+            the app can greet you. It leaves the device only if you sign in to
+            sync. It is not a username: nobody else can see it, and nobody is
+            checking whether it is taken.
           </p>
         </>
       ),
@@ -228,7 +235,7 @@ const privacy: Doc = {
             which records ordinary request information as any host does.
           </p>
           <p>
-            <strong>Leaving a tip.</strong> Only if you choose to. See below.
+            <strong>{native ? 'Buying the Unlock or leaving a tip.' : 'Leaving a tip.'}</strong> Only if you choose to. See below.
           </p>
         </>
       ),
@@ -272,9 +279,9 @@ const privacy: Doc = {
         <>
           <p>
             No tracking pixels, no session recording, no fingerprinting, no
-            advertising, and no third parties watching you use the app. The
-            counting described above is the whole of it — a tally of page
-            views with nothing attached that could point back at you. The type
+            advertising, and no third parties watching you use the app. {native
+              ? 'The app counts nothing at all.'
+              : 'The counting described above is the whole of it: a tally of page views with nothing attached that could point back at you.'} The type
             is served from Flyleaf's own files rather than a font network, so
             even reading a page does not announce you to anyone.
           </p>
@@ -346,9 +353,10 @@ const privacy: Doc = {
         <p>
           The rights you have under the UK GDPR and the EU GDPR — to know what is
           held about you, to have it corrected, to have it erased, to take it
-          with you — apply to data a service holds. Flyleaf holds none, so those
-          rights are exercised through your own browser: the data is in front of
-          you, you can export it in one press, and you can delete it in one. For
+          with you — apply to data a service holds. Unless you sign in to sync,
+          Flyleaf holds none, so those rights are exercised {native ? 'in the app' : 'through your own browser'}: the data is in front of
+          you, you can export it in one press, and you can delete it in one. If
+          you sync, Settings removes everything we hold, or write to {mail}. For
           anything that reaches the third parties named above, their own policies
           apply, and each of them accepts requests directly.
         </p>
