@@ -91,11 +91,15 @@ const privacy: Doc = {
   title: 'Privacy',
   lede: 'What Flyleaf knows about you, which is next to nothing.',
   short: [
-    'You do not need an account, and without one nothing of yours is held by us. One plain counter records that a page was opened — no cookie, no identifier, and never which book.',
-    'Everything you write, record and keep stays in this browser, on this device, unless you sign in to sync.',
+    native
+      ? 'You do not need an account, and without one nothing of yours is held by us.'
+      : 'You do not need an account, and without one nothing of yours is held by us. One plain counter records that a page was opened — no cookie, no identifier, and never which book.',
+    `Everything you write, record and keep stays in ${native ? 'the app' : 'this browser'}, on this device, unless you sign in to sync.`,
     'If you sign in to sync, your journey is kept on Flyleaf’s servers, private to your account, so your other devices can have it. You can remove it from Settings at any time.',
-    'Flyleaf reaches the internet for five things only: to load itself, to count that it was opened, to look up a book you searched for, to sync if you asked it to, and to take a tip if you offer one.',
-    'Without syncing, nothing is held on our side, so clearing this browser clears your journey. Saving a copy — or syncing — is how you keep it.',
+    native
+      ? 'Flyleaf reaches the internet for three things only: to look up a book you searched for, to sync if you asked it to, and to take a tip if you offer one.'
+      : 'Flyleaf reaches the internet for five things only: to load itself, to count that it was opened, to look up a book you searched for, to sync if you asked it to, and to take a tip if you offer one.',
+    `Without syncing, nothing is held on our side, so ${native ? 'deleting the app' : 'clearing this browser'} clears your journey. Saving a copy — or syncing — is how you keep it.`,
   ],
   body: [
     {
@@ -139,7 +143,7 @@ const privacy: Doc = {
       content: (
         <>
           <p>
-            In your browser's own database (IndexedDB), on the device you are
+            In {native ? 'the app’s' : 'your browser’s'} own database (IndexedDB), on the device you are
             using. Your books, notes, quotes, highlights, images and voice memos
             are written there and nowhere else. Voice recordings and pictures are
             held as files in that same store.
@@ -163,11 +167,13 @@ const privacy: Doc = {
             device and in your account. <em>Remove my journey from Flyleaf</em>,
             in Settings, deletes it and every recording from our servers.
           </p>
-          <p>
+          {!native && (
+            <p>
             An older Flyleaf synced through a hidden folder in your own Google
             Drive. If you used it, Settings offers to bring that copy in and to
             remove it from Drive.
-          </p>
+            </p>
+          )}
         </>
       ),
     },
@@ -275,7 +281,7 @@ const privacy: Doc = {
           <p>
             There are no cookies used for tracking. The app stores what it needs
             to work — your reading, your name, whether you prefer day or night —
-            in your browser, where you can clear it.
+            {native ? 'in the app, on this device.' : 'in your browser, where you can clear it.'}
           </p>
         </>
       ),
@@ -313,10 +319,10 @@ const privacy: Doc = {
             You do not need to ask us, and there is no request form. If you
             signed in to sync, Settings → Sync → <em>Remove my journey from
             Flyleaf</em> deletes it and every recording from our servers; without
-            signing in there is nothing on our side to delete. Clearing the site data for
-            Flyleaf in your browser's settings removes the whole library from
-            that device, permanently and immediately. Uninstalling Flyleaf from
-            your home screen does the same on most devices.
+            signing in there is nothing on our side to delete.{' '}
+            {native
+              ? 'Deleting Flyleaf from your phone removes the whole library from that device, permanently and immediately.'
+              : 'Clearing the site data for Flyleaf in your browser’s settings removes the whole library from that device, permanently and immediately. Uninstalling Flyleaf from your home screen does the same on most devices.'}
           </p>
           <p>
             To close the Flyleaf account itself, the one sign-in Journal, Press
@@ -411,13 +417,9 @@ const terms: Doc = {
             than polite about it.
           </p>
           <p>
-            Unless you sign in to sync, Flyleaf keeps your journey in your
-            browser and nowhere else, so it can be lost the way anything on a
-            device can be lost.
-            Clearing your browsing data will take it. So will a browser reclaiming
-            storage from a site you have not opened in a long while, private or
-            incognito windows closing, some "clean up my phone" tools, and a
-            phone that goes into the sea. None of that reaches us and none of it
+            {native
+              ? 'Unless you sign in to sync, Flyleaf keeps your journey in the app and nowhere else, so it can be lost the way anything on a device can be lost. Deleting the app will take it. So will some "clean up my phone" tools, and a phone that goes into the sea.'
+              : 'Unless you sign in to sync, Flyleaf keeps your journey in your browser and nowhere else, so it can be lost the way anything on a device can be lost. Clearing your browsing data will take it. So will a browser reclaiming storage from a site you have not opened in a long while, private or incognito windows closing, some "clean up my phone" tools, and a phone that goes into the sea.'} None of that reaches us and none of it
             can be undone by us. Without syncing there is no copy on our side.
             Even with it, keep a saved copy now and then: our servers are a
             convenience, not a promise.

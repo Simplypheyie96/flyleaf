@@ -108,6 +108,7 @@ function Welcome() {
   }
 
   async function bringFromDrive() {
+    if (native) return
     setBusy(true)
     setTrouble('')
     try {
@@ -133,7 +134,7 @@ function Welcome() {
      the door, then Google. Panel 1 shows Google's button straight away. */
   const signInHere = (
     <>
-      {fromDriveOffer ? (
+      {!native && fromDriveOffer ? (
         <button
           type="button"
           className={`${styles.skip} ${styles.door}`}

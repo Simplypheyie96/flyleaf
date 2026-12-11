@@ -42,6 +42,7 @@ import VoiceOrb from '../components/VoiceOrb'
 import { CycleIcon, StopIcon } from '../components/TabIcons'
 import { meter } from './sound'
 import styles from './sheet.module.css'
+import { native } from '../native/platform'
 
 interface Props {
   media?: Blob
@@ -254,7 +255,7 @@ function Recorder({ media, duration, seed, onCapture }: Props) {
 
       <p className={styles.boothHint} role="status">
         {refused
-          ? 'Flyleaf can’t reach the microphone. Allow it in your browser settings, or keep this one as a note instead.'
+          ? `Flyleaf can’t reach the microphone. Allow it in ${native ? 'iPhone Settings › Flyleaf Journal' : 'your browser settings'}, or keep this one as a note instead.`
           : live
             ? 'The line moves when it hears you. Nothing leaves this device.'
             : 'Tap and say it. Kept on this device, the same as everything else here.'}

@@ -231,6 +231,7 @@ function SyncCard() {
   }
 
   async function bringDrive() {
+    if (native) return
     setBusy('drive')
     setNote(null)
     try {
@@ -248,6 +249,7 @@ function SyncCard() {
   }
 
   async function dropDrive() {
+    if (native) return
     setBusy('drive')
     setNote(null)
     try {
@@ -358,7 +360,8 @@ function SyncCard() {
             </>
           )}
 
-          {drive && !ask && (
+          {/* The old Drive copy was a web feature: the store apps never had it, so they don't carry its screen. */}
+          {!native && drive && !ask && (
             <>
               <p className={styles.note}>
                 An older Flyleaf kept a copy of this journal in your Google Drive.
