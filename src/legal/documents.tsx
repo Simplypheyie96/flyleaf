@@ -175,7 +175,9 @@ const privacy: Doc = {
       heading: 'When Flyleaf talks to the internet',
       content: (
         <>
-          <p>Five times, and you can see each one coming.</p>
+          <p>{native ? 'Three' : 'Five'} times, and you can see each one coming.</p>
+          {/* The website's hosting and visit counting: not in the store apps, which load from the phone. */}
+          {!native && <>
           <p>
             <strong>Loading the app.</strong> Flyleaf is served by Vercel. Like
             every web host, its servers record ordinary request information —
@@ -195,9 +197,10 @@ const privacy: Doc = {
             visits are never counted at all. Same{' '}
             <Out href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</Out>.
           </p>
+          </>}
           <p>
             <strong>Searching for a book.</strong> When you look up a title, the
-            words you typed go from your browser directly to{' '}
+            words you typed go from {native ? 'the app' : 'your browser'} directly to{' '}
             <Out href="https://openlibrary.org/">Open Library</Out>,{' '}
             <Out href="https://books.google.com/">Google Books</Out> and{' '}
             <Out href="https://books.apple.com/">Apple Books</Out>, and cover
@@ -213,7 +216,7 @@ const privacy: Doc = {
             under{' '}
             {native && <><Out href="https://www.apple.com/legal/privacy/">Apple&rsquo;s</Out> or{' '}</>}
             <Out href="https://policies.google.com/privacy">{native ? 'Google’s' : 'their'} privacy policy</Out>,
-            and from then on your browser talks to Flyleaf&rsquo;s own server at
+            and from then on {native ? 'the app' : 'your browser'} talks to Flyleaf&rsquo;s own server at
             api.flyleaf.cc, run on{' '}
             <Out href="https://www.cloudflare.com/privacypolicy/">Cloudflare</Out>,
             which records ordinary request information as any host does.
