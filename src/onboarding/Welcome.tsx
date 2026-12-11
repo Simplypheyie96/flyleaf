@@ -235,8 +235,9 @@ function Welcome() {
             </div>
 
             <p className={styles.fine}>
-              No account, no password, nothing sent anywhere. Your memories stay
-              on this device unless you save a copy of them yourself.
+              No account needed. Your memories stay on this device unless you
+              sign in to sync them or save a copy yourself. Book search asks
+              Open Library and Google Books for titles and covers.
             </p>
             <div className={styles.acts}>
               <LeafButton disabled={busy} onClick={() => begin(name)}>

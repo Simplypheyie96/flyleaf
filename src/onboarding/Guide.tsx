@@ -88,7 +88,7 @@ const STEPS: Step[] = [
   {
     icon: <LeafIcon />,
     title: 'Private, and yours',
-    line: 'No account, nothing sent anywhere. Your journal lives on this device — save a copy, or print it, any time from Settings.',
+    line: 'No account needed. Your journal lives on this device. Sign in only if you want it synced, and save a copy or print it any time from Settings.',
   },
 ]
 

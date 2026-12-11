@@ -257,7 +257,7 @@ function Recorder({ media, duration, seed, onCapture }: Props) {
         {refused
           ? `Flyleaf can’t reach the microphone. Allow it in ${native ? 'iPhone Settings › Flyleaf Journal' : 'your browser settings'}, or keep this one as a note instead.`
           : live
-            ? 'The line moves when it hears you. Nothing leaves this device.'
+            ? 'The line moves when it hears you.'
             : 'Tap and say it. Kept on this device, the same as everything else here.'}
       </p>
     </div>
