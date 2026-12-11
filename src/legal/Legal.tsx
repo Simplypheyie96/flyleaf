@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import BackBar, { useCollapse } from '../components/BackBar'
 import PaperSurface from '../components/PaperSurface'
 import { DOCS, MAKER, findDoc } from './documents'
+import { native } from '../native/platform'
 import pageStyles from '../routes/page.module.css'
 import styles from './legal.module.css'
 
@@ -50,7 +51,7 @@ function Legal() {
           <div ref={sentinel} aria-hidden="true" />
         </header>
 
-        {!MAKER.reviewed && (
+        {!MAKER.reviewed && !native && (
           <p className={styles.draft} role="note">
             <strong>Starter draft.</strong> This page describes exactly how
             Flyleaf works today, but it has not been read by a lawyer and it is
