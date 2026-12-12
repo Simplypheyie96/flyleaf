@@ -1,7 +1,6 @@
 /* What the store apps sell: one unlock, bought once, and after it three
    optional tips (consumables that open nothing; the tip jar's place in the
-   store apps, where Paystack may not be used for anything digital). Supporter
-   is no longer sold, but whoever bought it keeps the unlock. There is no
+   store apps, where Paystack may not be used for anything digital). There is no
    subscription and nobody pays before using the app.
 
    Free in the store apps: the timeline for FREE_BOOKS books, with quotes,
@@ -30,9 +29,8 @@ export const FREE_BOOKS = 1
 
 export const PRODUCTS = {
   unlock: 'com.feyidesigns.journal.unlock',
-  supporter: 'com.feyidesigns.journal.supporter',
 } as const
-type Paid = 'unlock' | 'supporter'
+type Paid = 'unlock'
 
 /** The kinds of keep the unlock opens. Quote, word, note and photo stay free. */
 const LOCKED: EntryType[] = ['voice', 'character', 'place', 'thread']
@@ -126,7 +124,6 @@ export async function refresh(): Promise<void> {
       await NativePurchases.acknowledgePurchase({ purchaseToken: p.purchaseToken }).catch(() => {})
     }
     if (p.productIdentifier === PRODUCTS.unlock) owned.add('unlock')
-    if (p.productIdentifier === PRODUCTS.supporter) owned.add('supporter')
   }
   set({ owned: [...owned] })
 }

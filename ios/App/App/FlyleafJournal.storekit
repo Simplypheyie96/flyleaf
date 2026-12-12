@@ -18,21 +18,6 @@
       "type": "NonConsumable"
     },
     {
-      "displayPrice": "9.99",
-      "familyShareable": false,
-      "internalID": "3117121037",
-      "localizations": [
-        {
-          "description": "Supporter",
-          "displayName": "Supporter",
-          "locale": "en_US"
-        }
-      ],
-      "productID": "com.feyidesigns.journal.supporter",
-      "referenceName": "Supporter",
-      "type": "NonConsumable"
-    },
-    {
       "displayPrice": "0.99",
       "familyShareable": false,
       "internalID": "1184277691",
